@@ -151,33 +151,29 @@ cbuffer MyBuffer
 --------------------------------------------------------------------------------
 
 (translation_unit
-  (function_definition
+  (cbuffer_specifier
     (type_identifier)
-    (identifier)
-    (compound_statement
-      (declaration
+    (field_declaration_list
+      (field_declaration
         (type_identifier)
-        (identifier)
-        (semantics)
-        (semantics
+        (field_identifier)
+        (bitfield_clause
           (call_expression
             (identifier)
             (argument_list
               (identifier)))))
-      (declaration
+      (field_declaration
         (type_identifier)
-        (identifier)
-        (semantics)
-        (semantics
+        (field_identifier)
+        (bitfield_clause
           (call_expression
             (identifier)
             (argument_list
               (identifier)))))
-      (declaration
+      (field_declaration
         (type_identifier)
-        (identifier)
-        (semantics)
-        (semantics
+        (field_identifier)
+        (bitfield_clause
           (call_expression
             (identifier)
             (argument_list
@@ -585,6 +581,7 @@ float4 VSMain(in  VSInput input,
           (semantics
             (identifier)))
         (parameter_declaration
+          (hlsl_parameter_modifier)
           (type_identifier)
           (identifier)
           (semantics
@@ -720,6 +717,6 @@ RWTexture2D<unorm float> g_outWorkingEdges;
       (type_identifier)
       (template_argument_list
         (type_descriptor
-          (type_qualifiers)
+          (type_qualifier)
           (primitive_type))))
     (identifier)))

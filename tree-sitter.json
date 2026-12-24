@@ -3,32 +3,23 @@
     {
       "name": "hlsl",
       "camelcase": "Hlsl",
-      "scope": "source.cpp",
+      "scope": "source.hlsl",
       "path": ".",
-      "file-types": [
-        "hlsl"
-      ]
+      "file-types": ["hlsl"],
+      "injection-regex": "^hlsl$"
     }
   ],
   "metadata": {
-    "version": "0.2.0",
+    "version": "1.0.0",
     "license": "MIT",
-    "description": "HLSL grammar for tree-sitter (based on tree-sitter-c",
+    "description": "HLSL grammar for tree-sitter",
     "authors": [
       {
         "name": "Stephan Seitz"
       }
     ],
     "links": {
-      "repository": "git://github.com/tree-sitter-grammars/tree-sitter-hlsl.git"
+      "repository": "https://github.com/grammar-grove/tree-sitter-hlsl"
     }
-  },
-  "bindings": {
-    "c": true,
-    "go": true,
-    "node": true,
-    "python": true,
-    "rust": true,
-    "swift": true
   }
 }

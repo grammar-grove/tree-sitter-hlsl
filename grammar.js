@@ -1,112 +1,119 @@
-const CPP = require("tree-sitter-cpp/grammar")
+import CPP from "./grammar/cpp.js";
 
-module.exports = grammar(CPP, {
-  name: 'hlsl',
+export default grammar(CPP, {
+  name: "hlsl",
 
-  conflicts: ($, original) => original.concat([
-    [$.function_declarator],
-    [$.hlsl_attribute, $.subscript_designator],
-    [$.expression, $.explicit_object_parameter_declaration],
-    [$._declaration_modifiers, $.hlsl_parameter_modifier],
-  ]),
-
+  conflicts: ($, original) =>
+    original.concat([
+      [$.function_declarator],
+      [$._block_item, $.initializer_list],
+      [$.preproc_else_in_enumerator_list, $.preproc_else_in_enumerator_list_no_comma],
+      [$.preproc_ifdef_in_enumerator_list, $.preproc_ifdef_in_enumerator_list_no_comma],
+      [$._declaration_modifiers, $._empty_declaration],
+      [$.hlsl_attribute, $.subscript_designator],
+      [$.expression, $.explicit_object_parameter_declaration],
+      [$._declaration_modifiers, $.hlsl_parameter_modifier],
+    ]),
 
   rules: {
-    _top_level_item: (_, original) => original,
+    _top_level_item: ($, original) => choice(original, $.cbuffer_specifier),
 
-    function_definition: ($, original) => seq(
-      repeat($.hlsl_attribute),
-      original
-    ),
-    function_declarator: ($, original) => seq(
-      original,
-      optional($.semantics)
-    ),
+    function_definition: ($, original) => seq(repeat($.hlsl_attribute), original),
+    function_declarator: ($, original) => seq(original, optional($.semantics)),
 
-    declaration: $ => seq(
-      $._declaration_specifiers,
-      commaSep1(field('declarator', choice(
-        seq($._declarator, optional(alias(seq(':', $.expression), $.semantics))),
-        $.init_declarator
-      ))),
-      ';'
-    ),
-
-    _declaration_modifiers: ($, original) => choice(
-      'in',
-      'out',
-      'inout',
-      $.qualifiers,
-      original),
-
-    type_qualifier: ($, original) => choice(
-      'row_major',
-      'column_major',
-      'globallycoherent',
-      'snorm',
-      'unorm',
-      original
-    ),
-
-
-    parameter_declaration: ($, original) =>
+    // C's declaration, with a semantic or register binding after a declarator
+    declaration: ($) =>
       seq(
-        repeat($.hlsl_attribute),
-        repeat($.hlsl_parameter_modifier),
-        original,
-        optional($.semantics),
+        $._declaration_specifiers,
+        commaSep1(
+          field(
+            "declarator",
+            choice(
+              seq(
+                optional($.ms_call_modifier),
+                $._declarator,
+                optional($.gnu_asm_expression),
+                optional(alias(seq(":", $.expression), $.semantics)),
+              ),
+              $.init_declarator,
+            ),
+          ),
+        ),
+        ";",
       ),
 
-    semantics: $ => seq(":", $.identifier),
+    // C's list in its comma-separated form: the static precedence it carries in C
+    // takes `{ a(), b(); }` for an initializer list under the C++ rules
+    initializer_list: ($) =>
+      seq(
+        "{",
+        optional(commaSep1(seq(repeat($.preproc_call), choice($.initializer_pair, $.expression, $.initializer_list)))),
+        optional(","),
+        repeat($.preproc_call),
+        "}",
+      ),
+
+    _declaration_modifiers: ($, original) => choice("in", "out", "inout", $.qualifiers, original),
+
+    type_qualifier: ($, original) =>
+      choice("row_major", "column_major", "globallycoherent", "snorm", "unorm", original),
+
+    parameter_declaration: ($, original) =>
+      seq(repeat($.hlsl_attribute), repeat($.hlsl_parameter_modifier), original, optional($.semantics)),
+
+    semantics: ($) => seq(":", $.identifier),
 
     _non_case_statement: ($, original) => choice($.discard_statement, $.cbuffer_specifier, original),
 
     if_statement: ($, original) => seq(repeat($.hlsl_attribute), original),
     while_statement: ($, original) => seq(repeat($.hlsl_attribute), original),
 
-    discard_statement: _ => seq('discard', ';'),
-    hlsl_parameter_modifier: _ => choice(
-      'in',
-      'out',
-      'inout',
-      'payload',
-      'vertices',
-      'indices',
-      'primitives',
-    ),
-    qualifiers: _ => choice(
-      'precise',
-      'shared',
-      'groupshared',
-      'uniform',
-      'centroid',
-      'noperspective',
-      'nointerpolation',
-    ),
+    discard_statement: (_) => seq("discard", ";"),
+    hlsl_parameter_modifier: (_) => choice("in", "out", "inout", "payload", "vertices", "indices", "primitives"),
+    // Qualifiers that shaders also use as ordinary names, as in `Sample sample = ...`
+    _contextual_keyword: (_) => choice("sample", "linear", "point", "line", "triangle", "lineadj", "triangleadj"),
 
-    cbuffer_specifier: $ => prec.right(seq(
-      'cbuffer',
-      optional($.attribute_declaration),
-      choice(
-        field('name', $._class_name),
+    // ... so they qualify only ahead of the type; after it they are the declared name
+    _declaration_specifiers: ($) =>
+      prec.right(
         seq(
-          optional(field('name', $._class_name)),
-          optional($.virtual_specifier),
-          optional($.base_class_clause),
-          field('body', $.field_declaration_list)
-        )
-      )
-    )),
+          repeat(choice($._declaration_modifiers, alias($._contextual_keyword, $.qualifiers))),
+          field("type", $.type_specifier),
+          repeat($._declaration_modifiers),
+        ),
+      ),
 
-    hlsl_attribute: $ => seq('[',
-      $.expression,
-      ']'),
+    _expression_not_binary: ($, original) => choice(original, alias($._contextual_keyword, $.identifier)),
+
+    qualifiers: ($) =>
+      choice("precise", "shared", "groupshared", "uniform", "centroid", "noperspective", "nointerpolation"),
+
+    // `: register(b0)` needs a name; a constant buffer has no base classes
+    cbuffer_specifier: ($) =>
+      prec.right(
+        seq(
+          "cbuffer",
+          optional($.attribute_declaration),
+          choice(
+            field("name", $._class_name),
+            seq(
+              field("name", $._class_name),
+              optional(alias($._register_binding, $.semantics)),
+              field("body", $.field_declaration_list),
+            ),
+            field("body", $.field_declaration_list),
+          ),
+        ),
+      ),
+
+    _register_binding: ($) => seq(":", $.call_expression),
+
+    hlsl_attribute: ($) => seq("[", $.expression, "]"),
 
     for_statement: ($, original) => seq(repeat($.hlsl_attribute), original),
-
-  }
+  },
 });
 
 function commaSep1(rule) {
-  return seq(rule, repeat(seq(',', rule)))
+  return seq(rule, repeat(seq(",", rule)));
 }

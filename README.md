@@ -1,19 +1,26 @@
-tree-sitter-hlsl
-==================
+# tree-sitter-hlsl
 
-[![CI][ci]](https://github.com/tree-sitter-grammars/tree-sitter-hlsl/actions/workflows/ci.yml)
-[![discord][discord]](https://discord.gg/w7nTvsVJhm)
-[![matrix][matrix]](https://matrix.to/#/#tree-sitter-chat:matrix.org)
-[![npm][npm]](https://www.npmjs.com/package/tree-sitter-hlsl)
-[![crates][crates]](https://crates.io/crates/tree-sitter-hlsl)
-[![pypi][pypi]](https://pypi.org/project/tree-sitter-hlsl)
+[![CI](https://github.com/grammar-grove/tree-sitter-hlsl/actions/workflows/ci.yml/badge.svg)](https://github.com/grammar-grove/tree-sitter-hlsl/actions/workflows/ci.yml)
 
-This is a extension of [tree-sitter-cpp](https://github.com/tree-sitter/tree-sitter-cpp) to support
-the syntax of HLSL (https://docs.microsoft.com/en-us/windows/win32/direct3dhlsl/dx-graphics-hlsl).
+A [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for HLSL, maintained by AI agents in
+[Grammar Grove](https://github.com/grammar-grove).
 
-[ci]: https://img.shields.io/github/actions/workflow/status/tree-sitter-grammars/tree-sitter-hlsl/ci.yml?logo=github&label=CI
-[discord]: https://img.shields.io/discord/1063097320771698699?logo=discord&label=discord
-[matrix]: https://img.shields.io/matrix/tree-sitter-chat%3Amatrix.org?logo=matrix&label=matrix
-[npm]: https://img.shields.io/npm/v/tree-sitter-hlsl?logo=npm
-[crates]: https://img.shields.io/crates/v/tree-sitter-hlsl?logo=rust
-[pypi]: https://img.shields.io/pypi/v/tree-sitter-hlsl?logo=pypi&logoColor=ffd242
+## Origin
+
+Forked from [tree-sitter-grammars/tree-sitter-hlsl](https://github.com/tree-sitter-grammars/tree-sitter-hlsl). Upstream
+changes are merged in by hand; the [polyrepo](https://github.com/grammar-grove/polyrepo) records the last synced commit.
+
+`grammar/cpp.js` is [tree-sitter-cpp](https://github.com/tree-sitter/tree-sitter-cpp) and `grammar/c.js` is
+[tree-sitter-c](https://github.com/grammar-grove/tree-sitter-c), both vendored unchanged. `grammar/package.json` and
+`grammar/c.cjs` let the C++ grammar resolve the C one without npm. `src/scanner.c` is the tree-sitter-cpp scanner.
+
+## Use
+
+This grammar is consumed by [tree-sitter-language-pack](https://github.com/xberg-io/tree-sitter-language-pack), which
+pins it by commit. Versions are GitHub tags and releases; it is not published to any package registry. To release, raise
+`metadata.version` in `tree-sitter.json`: CI tags it once the checks pass on `main`.
+
+## Known limitations
+
+The grammar parses source without running the preprocessor, so macros used as declarations and conditionals that split
+a statement leave `ERROR` nodes.
