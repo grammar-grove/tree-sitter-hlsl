@@ -127,3 +127,118 @@ void f() {
           (assignment_expression
             (identifier)
             (number_literal)))))))
+
+================================================================================
+Texture buffer with a register binding
+================================================================================
+
+tbuffer tb : register(t1) {
+  float4 a;
+};
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (cbuffer_specifier
+    (type_identifier)
+    (semantics
+      (call_expression
+        (identifier)
+        (argument_list
+          (identifier))))
+    (field_declaration_list
+      (field_declaration
+        (type_identifier)
+        (field_identifier))))
+  (expression_statement))
+
+================================================================================
+Struct with a single-bracket attribute and payload access qualifiers
+================================================================================
+
+struct [raypayload] Payload {
+  float4 color : read(caller) : write(closesthit, miss);
+  uint depth : read(caller) : write(caller);
+};
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (struct_specifier
+    (hlsl_attribute
+      (identifier))
+    (type_identifier)
+    (field_declaration_list
+      (field_declaration
+        (type_identifier)
+        (field_identifier)
+        (bitfield_clause
+          (call_expression
+            (identifier)
+            (argument_list
+              (identifier)))
+          (call_expression
+            (identifier)
+            (argument_list
+              (identifier)
+              (identifier)))))
+      (field_declaration
+        (type_identifier)
+        (field_identifier)
+        (bitfield_clause
+          (call_expression
+            (identifier)
+            (argument_list
+              (identifier)))
+          (call_expression
+            (identifier)
+            (argument_list
+              (identifier))))))))
+
+================================================================================
+Attributes on switch, do and export
+================================================================================
+
+void f() {
+  [forcecase] switch (a) {
+    default:
+      break;
+  }
+  [loop] do {
+  } while (b);
+}
+
+[noinline] export void g() {}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list))
+    (compound_statement
+      (switch_statement
+        (hlsl_attribute
+          (identifier))
+        (condition_clause
+          (identifier))
+        (compound_statement
+          (case_statement
+            (break_statement))))
+      (do_statement
+        (hlsl_attribute
+          (identifier))
+        (compound_statement)
+        (parenthesized_expression
+          (identifier)))))
+  (export_declaration
+    (hlsl_attribute
+      (identifier))
+    (function_definition
+      (primitive_type)
+      (function_declarator
+        (identifier)
+        (parameter_list))
+      (compound_statement))))

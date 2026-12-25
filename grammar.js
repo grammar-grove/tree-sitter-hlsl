@@ -92,7 +92,7 @@ export default grammar(CPP, {
     cbuffer_specifier: ($) =>
       prec.right(
         seq(
-          "cbuffer",
+          choice("cbuffer", "tbuffer"),
           optional($.attribute_declaration),
           choice(
             field("name", $._class_name),
@@ -111,6 +111,21 @@ export default grammar(CPP, {
     hlsl_attribute: ($) => seq("[", $.expression, "]"),
 
     for_statement: ($, original) => seq(repeat($.hlsl_attribute), original),
+    switch_statement: ($, original) => seq(repeat($.hlsl_attribute), original),
+    do_statement: ($, original) => seq(repeat($.hlsl_attribute), original),
+    export_declaration: ($, original) => seq(repeat($.hlsl_attribute), original),
+
+    // C++'s, also taking the single brackets of `struct [raypayload] P`
+    _class_declaration: ($) =>
+      seq(
+        repeat(choice($.attribute_specifier, $.alignas_qualifier)),
+        optional($.ms_declspec_modifier),
+        repeat(choice($.attribute_declaration, $.hlsl_attribute)),
+        $._class_declaration_item,
+      ),
+
+    // Payload fields carry one access qualifier per direction: `: read(caller) : write(miss)`
+    bitfield_clause: ($) => prec.right(repeat1(seq(":", $.expression))),
   },
 });
 

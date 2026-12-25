@@ -1252,7 +1252,7 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": true,
       "types": [
         {
@@ -1615,6 +1615,10 @@
         },
         {
           "type": "base_class_clause",
+          "named": true
+        },
+        {
+          "type": "hlsl_attribute",
           "named": true
         },
         {
@@ -2579,6 +2583,16 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "hlsl_attribute",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -2877,6 +2891,10 @@
         },
         {
           "type": "function_definition",
+          "named": true
+        },
+        {
+          "type": "hlsl_attribute",
           "named": true
         },
         {
@@ -7328,6 +7346,10 @@
           "named": true
         },
         {
+          "type": "hlsl_attribute",
+          "named": true
+        },
+        {
           "type": "ms_declspec_modifier",
           "named": true
         },
@@ -7463,6 +7485,16 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "hlsl_attribute",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -8274,6 +8306,10 @@
         },
         {
           "type": "base_class_clause",
+          "named": true
+        },
+        {
+          "type": "hlsl_attribute",
           "named": true
         },
         {
@@ -9456,6 +9492,10 @@
   {
     "type": "system_lib_string",
     "named": true
+  },
+  {
+    "type": "tbuffer",
+    "named": false
   },
   {
     "type": "template",
