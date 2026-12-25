@@ -22,5 +22,10 @@ pins it by commit. Versions are GitHub tags and releases; it is not published to
 
 ## Known limitations
 
-The grammar parses source without running the preprocessor, so macros used as declarations and conditionals that split
-a statement leave `ERROR` nodes.
+The grammar parses source without running the preprocessor. A bare annotation macro (`A_STATIC`) is read as
+`macro_modifier`; three bare words have several readings and the annotation is taken to come first. These still leave
+`ERROR` nodes, as they cannot be told apart without expanding the macro:
+
+- A macro taking statements or declarations as arguments (`TEMPLATE_2(Max, a, b, return max(a, b))`), or standing for a
+  statement or block without `;`.
+- A conditional that cuts through a construct, such as an `#ifdef` around one branch of an `if`/`else` chain.

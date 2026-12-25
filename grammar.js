@@ -5,6 +5,16 @@ export default grammar(CPP, {
 
   conflicts: ($, original) =>
     original.concat([
+      [$._macro_modifier, $.type_specifier, $.expression],
+      [$.pointer_declarator, $.abstract_pointer_declarator],
+      [$._inner_macro_modifier, $._field_declarator],
+      [$._inner_macro_modifier, $._declarator],
+      [$._inner_macro_modifier, $.expression],
+      [$._inner_macro_modifier, $._declarator, $.expression],
+      [$._declaration_specifiers],
+      [$._macro_modifier, $.sized_type_specifier],
+      [$._macro_modifier, $._declarator, $.type_specifier],
+      [$._macro_modifier, $.type_specifier],
       [$.function_declarator],
       [$._block_item, $.initializer_list],
       [$.preproc_else_in_enumerator_list, $.preproc_else_in_enumerator_list_no_comma],
@@ -63,6 +73,9 @@ export default grammar(CPP, {
 
     semantics: ($) => seq(":", $.identifier),
 
+    // C's unnamed bit-field, `uint : 31;`, which the C++ rule leaves out
+    field_declaration: ($, original) => choice(original, seq($._declaration_specifiers, $.bitfield_clause, ";")),
+
     _non_case_statement: ($, original) => choice($.discard_statement, $.cbuffer_specifier, original),
 
     if_statement: ($, original) => seq(repeat($.hlsl_attribute), original),
@@ -74,13 +87,14 @@ export default grammar(CPP, {
     _contextual_keyword: (_) => choice("sample", "linear", "point", "line", "triangle", "lineadj", "triangleadj"),
 
     // ... so they qualify only ahead of the type; after it they are the declared name
+    // At most two macros (`A_STATIC`) annotate each side, as in C
     _declaration_specifiers: ($) =>
-      prec.right(
-        seq(
-          repeat(choice($._declaration_modifiers, alias($._contextual_keyword, $.qualifiers))),
-          field("type", $.type_specifier),
-          repeat($._declaration_modifiers),
-        ),
+      seq(
+        // A contextual keyword qualifies only ahead of any macro: `Sample sample` declares `sample`
+        repeat(choice($._declaration_modifiers, alias($._contextual_keyword, $.qualifiers))),
+        annotated($._declaration_modifiers, $._macro_modifier),
+        field("type", $.type_specifier),
+        annotated($._declaration_modifiers, $._inner_macro_modifier),
       ),
 
     _expression_not_binary: ($, original) => choice(original, alias($._contextual_keyword, $.identifier)),
@@ -131,4 +145,17 @@ export default grammar(CPP, {
 
 function commaSep1(rule) {
   return seq(rule, repeat(seq(",", rule)));
+}
+
+/**
+ * Modifiers with at most two macro annotations among them.
+ *
+ * @param {any} modifier
+ *
+ * @param {any} macro
+ *
+ * @returns {SeqRule}
+ */
+function annotated(modifier, macro) {
+  return seq(repeat(modifier), optional(seq(macro, repeat(modifier), optional(seq(macro, repeat(modifier))))));
 }
