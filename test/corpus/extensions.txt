@@ -50,3 +50,21 @@ struct s { uint a : 1; uint : 31; };
         (type_identifier)
         (bitfield_clause
           (number_literal))))))
+
+================================================================================
+Attributes on enumerations from the C++ base
+================================================================================
+
+enum class [[nodiscard]] Status { Ok };
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (enum_specifier
+    (attribute_declaration
+      (attribute
+        (identifier)))
+    (type_identifier)
+    (enumerator_list
+      (enumerator
+        (identifier)))))

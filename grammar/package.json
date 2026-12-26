@@ -1,7 +1,0 @@
-{
-  "name": "tree-sitter-c",
-  "private": true,
-  "exports": {
-    "./grammar": "./c.cjs"
-  }
-}

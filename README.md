@@ -10,9 +10,9 @@ A [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for HLSL, ma
 Forked from [tree-sitter-grammars/tree-sitter-hlsl](https://github.com/tree-sitter-grammars/tree-sitter-hlsl). Upstream
 changes are merged in by hand; the [polyrepo](https://github.com/grammar-grove/polyrepo) records the last synced commit.
 
-`grammar/cpp.js` is [tree-sitter-cpp](https://github.com/tree-sitter/tree-sitter-cpp) and `grammar/c.js` is
-[tree-sitter-c](https://github.com/grammar-grove/tree-sitter-c), both vendored unchanged. `grammar/package.json` and
-`grammar/c.cjs` let the C++ grammar resolve the C one without npm. `src/scanner.c` is the tree-sitter-cpp scanner.
+`grammar/cpp.js` is [tree-sitter-cpp](https://github.com/grammar-grove/tree-sitter-cpp) and `grammar/c.js` is
+[tree-sitter-c](https://github.com/grammar-grove/tree-sitter-c), both vendored unchanged.
+`src/scanner.c` is the tree-sitter-cpp scanner.
 
 ## Use
 
